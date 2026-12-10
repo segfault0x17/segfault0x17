@@ -6,7 +6,7 @@ export const artigos = {
     content: `
 Pesquisador independente em segurança ofensiva, com interesse em engenharia reversa, análise de binários e ataques web. 
 Atualmente desenvolvendo estudos e projetos pessoais voltados à compreensão de vulnerabilidades de erro numéricos, como integer overflow e underflow, truncation e funcionamento interno de aplicações em baixo nível.
-<br>Nesse espaço irei usar para postar conteúdos mais completos que ficaria extenso para o <a href="https://instagram.com/ewerton.sh">instagram</a>.
+<br>Nesse espaço irei usar para postar conteúdos mais completos que ficaria extenso para o <a href="https://instagram.com/ewerton.rev">instagram</a>.
 A seguir encontra-se os links para meus perfis nas plataformas <a href="https://tryhackme.com/p/proxyy">TryHackMe</a> e <a href="https://profile.hackthebox.com/profile/019d3531-ede3-72db-a467-32242c01683c">Hack The Box</a>.
 <style>
     a {text-decoration: underline}
