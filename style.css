@@ -50,7 +50,7 @@
       margin: 0 auto;
       max-width: 900px;
       position: relative;
-      border: 2px solid #4A4A4A;
+      border: 2px solid #000000;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -61,7 +61,7 @@
 
     .fragment {
       position: relative;
-      border: 1px solid #8E8E8E;
+      border: 1px solid #000000;
       padding-top: 5px;
       padding-bottom: 5px;
       left: -1px;
@@ -72,7 +72,7 @@
 
     .fragmentVOID {
       position: relative;
-      border: 1px solid #8E8E8E;
+      border: 1px solid #000000;
       padding-top: 5px;
       padding-bottom: 5px;
       left: -1px;
@@ -275,9 +275,7 @@
       text-align: left;
       padding-right: 20%;
       font-family: "Press Start 2P", system-ui;
-      overflow-wrap: break-word; /* Quebra a palavra se ela for maior que o container */
-      word-break: break-word;    /* Garante a compatibilidade */
-      hyphens: auto;
+      overflow-wrap: normal; /* Quebra a palavra se ela for maior que o container */   /* Garante a compatibilidade */
     }
 
     .social-container{
@@ -322,7 +320,7 @@
         }
 
       .wrapper {
-        width: 70%; /* Quase toda a tela no mobile */
+        width: 100%; /* Quase toda a tela no mobile */
         min-height: 400px;
       }
 
@@ -339,19 +337,21 @@
       }
 
       .content-area h2 {
-        font-size: 7px;
+        font-size: 13px;
       }
 
       .content-area small {
-        font-size: 5px;
+        font-size: 9px;
       }
 
       .content-area .texto-artigo {
-          font-size: 8px;
-          line-height: 1.7;
+          font-size: 16px;
+          line-height: 1.0;
           color: #ffffff;
-          font-family: "Press Start 2P", system-ui;
-          overflow-wrap: normal;
+          font-family: "Radjani", system-ui;
+          text-align: justify;
+          font-weight: 700;
+          width: 119%;
       }
 
       .social-container {
