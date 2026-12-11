@@ -315,13 +315,14 @@
         width: 100%; /* Ocupa a largura total */
       }
       .logo-Container {
-          width: 60%; /* No mobile, ela ocupa 80% da largura do wrapper */
-          margin-top: 20px;
+        width: 90%; /* No mobile, ela ocupa 80% da largura do wrapper */
+        margin-top: 20px;
         }
 
       .wrapper {
         width: 100%; /* Quase toda a tela no mobile */
         min-height: 400px;
+        overflow-x: hidden;
       }
 
       .terminal{
@@ -345,17 +346,19 @@
       }
 
       .content-area .texto-artigo {
-          font-size: 16px;
+          font-size: 14px;
           line-height: 1.0;
           color: #ffffff;
           font-family: "Radjani", system-ui;
           text-align: justify;
-          font-weight: 700;
-          width: 119%;
+          font-weight: 500;
+          width: 120%;
       }
 
       .social-container {
+        display: flex;
         position: absolute;
+        flex-direction: column;
         top: 40px;
         right: 10px;
         font-size: 20px; /* Ícones menores */
