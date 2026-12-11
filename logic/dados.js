@@ -462,5 +462,139 @@ controlar o fluxo de execução usando o estado interno do processo.
 
 E isso nunca deixou de ser relevante.
     `
-  }
+  },
+  "fragment_007":{
+  title: "BOPLA: Falhas de Autorização no Nível de Propriedades de Objetos ",
+  date: "11-12-2026",
+  category: "web",
+  content: `
+
+1. Contexto
+A Broken Object Property Level Authorization (BOPLA), ou falha de autorização no nível de propriedades de objetos, ocorre quando uma API permite que um usuário leia ou modifique propriedades de um objeto sem possuir autorização para realizar essas operações. O problema não está necessariamente no acesso ao objeto inteiro, mas na ausência de controles adequados sobre cada propriedade exposta.
+
+Imagine uma biblioteca com um sistema de autoatendimento para empréstimo de livros. Os livros são classificados como “Comuns” ou “Raros”, e os raros só podem ser retirados por membros com autorização especial. Se o sistema permitir que o usuário altere o status de um livro de “Comum” para “Raro” sem verificar suas permissões, haverá uma falha de controle de acesso. Nesse exemplo, a biblioteca representa o sistema computacional, os livros raros representam dados ou recursos sensíveis e a alteração do status representa a modificação de uma propriedade.
+
+Em APIs, objetos representam conjuntos de dados e podem conter várias propriedades. Um objeto de usuário, por exemplo, pode incluir name, address e phone number. Algumas propriedades podem ser consultadas ou atualizadas pelo usuário, enquanto outras devem permanecer restritas.
+
+Uma propriedade de objeto (object property) é um atributo específico de um objeto que pode ser exposto ou manipulado por meio de uma API. Quando a aplicação não verifica adequadamente as permissões associadas a cada propriedade, o usuário pode obter acesso a dados ou funcionalidades que deveriam estar protegidos.
+
+2. Como a BOPLA se manifesta
+A vulnerabilidade pode se manifestar de duas formas principais:
+
+Exposição não autorizada de propriedades: o usuário consegue ler informações que não deveria poder consultar.
+Modificação não autorizada de propriedades: o usuário consegue alterar atributos sensíveis ou restritos.
+Uma causa comum é o mapeamento direto de parâmetros enviados pelo cliente para propriedades de um modelo interno, sem validação de autorização por propriedade. Embora seja legítimo permitir que um usuário atualize determinados campos, isso não significa que todos os atributos do objeto devam estar disponíveis para alteração.
+
+Quando uma API aceita automaticamente valores fornecidos pelo cliente e os aplica a propriedades internas, um atacante pode acrescentar parâmetros à requisição para tentar acessar informações restritas ou modificar atributos protegidos. A validação de tipos, isoladamente, não resolve o problema: também é necessário verificar se a operação e a propriedade são permitidas para aquele usuário.
+
+3. Por que a BOPLA é perigosa?
+Classificação de explorabilidade: 3, indicando que a vulnerabilidade é relativamente fácil de explorar.
+
+Pontuação de prevalência: 2.
+
+A BOPLA pode permitir a exposição de dados sensíveis, a manipulação de informações críticas e o escalonamento de privilégios. Por exemplo, somente um administrador deveria poder alterar a função de uma conta para administrador. Se a API aceitar a propriedade de função enviada pelo próprio usuário sem verificar a autorização, um usuário comum poderá tentar elevar seus privilégios.
+
+4. Impactos potenciais
+Escalonamento de privilégios: alteração de propriedades relacionadas a funções, permissões ou níveis de acesso.
+Exposição de dados sensíveis: acesso indevido a dados de cartões de crédito, números de identificação pessoal e outras informações pessoais identificáveis (Personally Identifiable Information, PII).<br>
+Manipulação de contas: dependendo das propriedades expostas e das regras da aplicação, criação, alteração ou exclusão indevida de contas.
+Comprometimento adicional: em cenários mais graves, privilégios obtidos indevidamente podem facilitar outras ações maliciosas, inclusive a instalação de malware ou ransomware, caso existam condições que permitam essas operações.
+
+5. Recomendações de prevenção
+<ul>
+<li>Trate toda entrada do cliente como não confiável: não presuma que os parâmetros enviados são legítimos apenas porque a requisição veio de um usuário autenticado.<br>
+<li>Valide as entradas: verifique tipos, formatos, valores permitidos e restrições aplicáveis a cada parâmetro.<br>
+<li>Evite o mapeamento indiscriminado de propriedades: não associe automaticamente todos os campos recebidos às propriedades dos modelos internos.<br>
+<li>Use listas de permissões (allowlists): defina explicitamente quais propriedades podem ser lidas ou alteradas em cada operação.<br>
+<li>Valide as respostas com esquemas: garanta que a resposta contenha somente os campos previstos para o contexto da operação.<br>
+<li>Minimize a exposição de dados: retorne apenas as propriedades necessárias à funcionalidade solicitada.<br>
+<li>Restrinja o acesso a dados sensíveis: avalie se a API realmente precisa consultar ou processar PII e outras informações confidenciais.<br>
+<li>Analise o fluxo de dados: inclua na análise os dados recebidos de serviços e fontes de terceiros.<br>
+<li>Filtre e mascare dados no servidor: não dependa do cliente para impedir a exposição de informações restritas.<br>
+<li>Evite mensagens de erro excessivamente detalhadas: não revele estruturas internas ou detalhes de implementação desnecessários.<br>
+</ul>
+6. Cenários de ataque
+6.1. Cenário 1 — Exposição de propriedades de usuários
+Um aplicativo de relacionamentos permite que os usuários denunciem outros usuários por comportamento inadequado. Ao clicar no botão de denúncia, a seguinte requisição GraphQL é enviada:
+<code>
+POST /graphql
+{
+  "operationName":"reportUser",
+  "variables":{
+    "userId": 313,
+    "reason":["offensive behavior"]
+  },
+  "query":"mutation reportUser($userId: ID!, $reason: String!) {
+    reportUser(userId: $userId, reason: $reason) {
+      status
+      message
+      reportedUser {
+        id
+        fullName
+        recentLocation
+      }
+    }
+  }"
+}
+</code>
+O endpoint é vulnerável se permitir que o usuário autenticado consulte propriedades sensíveis do usuário denunciado, como fullName e recentLocation, sem autorização para acessá-las. A legitimidade da operação de denúncia não implica que o solicitante deva receber todos os dados associados ao usuário denunciado.
+
+Ponto de análise: verifique se a API restringe as propriedades retornadas de acordo com as permissões do solicitante e a finalidade da operação.
+
+6.2. Cenário 2 — Modificação de uma propriedade financeira
+Uma plataforma de marketplace permite que anfitriões (hosts) disponibilizem apartamentos para locação por hóspedes (guests). Nesse fluxo, o anfitrião precisa aprovar a reserva antes que a plataforma cobre a hospedagem do hóspede.
+
+A requisição legítima para POST /api/host/approve_booking contém:
+<code>
+{
+  "approved": true,
+  "comment": "Check-in is after 3pm"
+}
+</code>
+O anfitrião reutiliza a requisição e acrescenta uma propriedade adicional:
+<code>
+{
+  "approved": true,
+  "comment": "Check-in is after 3pm",
+  "total_stay_price": "$1,000,000"
+}
+</code>
+O endpoint é vulnerável se aceitar total_stay_price e utilizar o valor enviado para alterar o preço da reserva sem verificar se o anfitrião tem autorização para modificar essa propriedade. Se o valor fornecido pelo cliente for usado diretamente no processamento da cobrança, o hóspede poderá receber uma cobrança indevida.
+
+Ponto de análise: propriedades financeiras devem ser calculadas ou validadas no servidor com base em regras de negócio confiáveis. A aprovação da reserva não deve conceder automaticamente permissão para alterar seu preço.
+
+6.3. Cenário 3 — Alteração indevida do status de moderação
+Uma rede social baseada em vídeos curtos aplica restrições de conteúdo e mecanismos de moderação. Mesmo quando um vídeo é bloqueado, o usuário consegue atualizar sua descrição por meio da seguinte requisição:
+<code>
+PUT /api/video/update_video
+
+{
+  "description": "a funny video about cats"
+}
+</code>
+O usuário reutiliza a requisição legítima e acrescenta a propriedade:
+<code>
+{
+  "description": "a funny video about cats",
+  "blocked": false
+}
+</code>
+O endpoint é vulnerável se permitir que o usuário modifique a propriedade interna blocked sem autorização. Nesse caso, ele pode tentar alterar o valor de true para false e remover o bloqueio aplicado ao próprio conteúdo.
+
+A falha ocorre porque uma operação destinada à atualização da descrição também permite modificar uma propriedade responsável pelo controle de moderação.
+
+Ponto de análise: o endpoint deve aceitar somente as propriedades necessárias para atualizar a descrição. O estado de moderação deve ser controlado por mecanismos autorizados no servidor, e não por parâmetros arbitrários enviados pelo usuário.
+
+7. Conclusão e principais pontos
+A BOPLA evidencia que autenticação e autorização no nível do objeto não são suficientes quando a API não controla quais propriedades podem ser lidas ou modificadas em cada operação. Um usuário pode ter permissão para interagir com determinado objeto sem ter autorização para acessar todos os seus atributos.
+
+Verifique a autorização no nível de cada propriedade sensível, tanto nas respostas quanto nas operações de escrita.
+Não confie em parâmetros adicionais enviados pelo cliente nem em campos ocultos na interface: a validação precisa ocorrer no servidor.
+Use listas de permissões por operação e retorne somente os dados necessários.
+Teste se propriedades como funções, preços e estados de moderação podem ser consultadas ou alteradas por usuários sem a permissão correspondente.
+Na prática, a análise de BOPLA deve considerar não apenas quais endpoints o usuário pode chamar, mas também quais propriedades cada endpoint aceita e retorna, e sob quais condições de autorização.
+`
+},
+
 };
+
