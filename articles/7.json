@@ -1,0 +1,6 @@
+{
+  "title": "BOPLA: Falhas de Autorização no Nível de Propriedades de Objetos em APIs",
+  "date": "11-12-2026",
+  "category": "web",
+  "content": "<h3>1. Contexto</h3>\n<p>A Broken Object Property Level Authorization (BOPLA), ou falha de autorização no nível de propriedades de objetos, ocorre quando uma API permite que um usuário leia ou modifique propriedades de um objeto sem possuir autorização para realizar essas operações. O problema não está necessariamente no acesso ao objeto inteiro, mas na ausência de controles adequados sobre cada propriedade exposta.</p>\n<p>Imagine uma biblioteca com um sistema de autoatendimento para empréstimo de livros. Os livros são classificados como “Comuns” ou “Raros”, e os raros só podem ser retirados por membros com autorização especial. Se o sistema permitir que o usuário altere o status de um livro de “Comum” para “Raro” sem verificar suas permissões, haverá uma falha de controle de acesso. Nesse exemplo, a biblioteca representa o sistema computacional, os livros raros representam dados ou recursos sensíveis e a alteração do status representa a modificação de uma propriedade.</
+}
